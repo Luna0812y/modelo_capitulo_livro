@@ -1,0 +1,65 @@
+
+\documentclass[12pt,a4paper]{article}
+
+% Configurações
+\input{configuracoes/pacotes}
+\input{configuracoes/cores}
+\input{configuracoes/formatacao}
+\input{configuracoes/prembulo}
+
+% Cadastro dos metadados
+\input{pre-textual/metadados}
+
+\begin{document}
+
+\rodapeartigo
+
+% =========================================================
+% PRIMEIRA PÁGINA — IDENTIFICAÇÃO E RESUMO
+% =========================================================
+
+\begin{samepage}
+
+    \imprimiridentificacao
+    
+    \vspace{1\baselineskip}
+    
+    \input{pre-textual/resumo}
+
+\end{samepage}
+
+% =========================================================
+% SEGUNDA PÁGINA — ABSTRACT E CORPO DO ARTIGO
+% =========================================================
+
+\clearpage
+
+\input{pre-textual/resumo-lingua-estrangeira}
+\vspace{0.5cm}
+
+\input{capitulos/introducao}
+
+\FloatBarrier
+
+\input{capitulos/fundamentacao-teorica}
+
+\FloatBarrier
+
+\input{capitulos/materiais_metodos}
+
+\FloatBarrier
+
+\input{capitulos/resultados_discussoes}
+
+\FloatBarrier
+
+\input{capitulos/consideracoes_finais}
+
+% =========================================================
+% REFERÊNCIAS
+% =========================================================
+\FloatBarrier
+\vspace{1cm}
+\printbibliography[title={Referências}]
+
+\end{document}

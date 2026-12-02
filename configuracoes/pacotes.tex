@@ -1,0 +1,107 @@
+
+% =========================================================
+% 1. IDIOMA E TIPOGRAFIA
+% Compilação: XeLaTeX
+% =========================================================
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\usepackage{titlesec} % For custom section levels like \subsubsubsection
+
+\setdefaultlanguage{brazil}
+
+% Características gerais da fonte
+\defaultfontfeatures{Ligatures=TeX}
+
+% Família principal: Montserrat
+\setmainfont{Montserrat}[
+    UprightFont = *,
+    BoldFont = * Bold,
+    ItalicFont = * Italic,
+    BoldItalicFont = * Bold Italic
+]
+
+% Família sem serifa: Montserrat
+\setsansfont{Montserrat}[
+    UprightFont = *,
+    BoldFont = * Bold,
+    ItalicFont = * Italic,
+    BoldItalicFont = * Bold Italic
+]
+
+% Família monoespaçada: Montserrat
+\setmonofont{Montserrat}[
+    UprightFont = *,
+    BoldFont = * Bold,
+    ItalicFont = * Italic,
+    BoldItalicFont = * Bold Italic
+]
+
+% =========================================================
+% 2. CONFIGURAÇÃO DA PÁGINA
+% =========================================================
+
+\usepackage[
+    a4paper,
+    top=2.2cm,
+    left=2.2cm,
+    right=2.2cm,
+    bottom=3.5cm
+]{geometry}
+
+% =========================================================
+% 3. FIGURAS, TABELAS E CORES
+% =========================================================
+
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{float}
+\usepackage{caption}
+\usepackage{placeins}
+
+% =========================================================
+% 4. FORMATAÇÃO E ELEMENTOS COMPLEMENTARES
+% =========================================================
+
+\usepackage{indentfirst}
+\usepackage{etoolbox}
+
+\usepackage{eso-pic}
+\usepackage{graphicx}
+\usepackage{ragged2e}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{enumitem}
+
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+\usepackage{tikz}
+\usepackage{ifthen}
+
+% =========================================================
+% 5. CITAÇÕES E REFERÊNCIAS BIBLIOGRÁFICAS
+% =========================================================
+
+\usepackage{csquotes}
+
+\usepackage[
+    backend=biber,
+    style=abnt
+]{biblatex}
+
+\addbibresource{bibliografia.bib}
+
+% Compatibilidade com o comando citeonline
+\let\citeonline\textcite
+
+% =========================================================
+% 6. LINKS E REFERÊNCIAS CRUZADAS
+% =========================================================
+
+\usepackage{hyperref}

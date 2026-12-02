@@ -1,0 +1,644 @@
+% =========================================================
+% FORMATACAO GERAL DA COLETANEA
+% Classe: article
+% Compilacao: XeLaTeX
+% =========================================================
+
+
+% =========================================================
+% 1. CONFIGURACOES DE LINKS
+% =========================================================
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=azul,
+    urlcolor=azul,
+    citecolor=azul
+}
+
+
+% =========================================================
+% 2. CORPO DO DOCUMENTO
+% =========================================================
+
+% Cor padrao de todo o texto
+\AtBeginDocument{\color{azul}}
+% Desativa a numeração padrão do documento
+\pagestyle{empty}
+\pagenumbering{arabic}
+
+% Paragrafos — padrão ABNT
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+
+% Espacamento geral
+\setstretch{1.08}
+
+% Evita linhas ultrapassando as margens
+\setlength{\emergencystretch}{2em}
+
+
+% =========================================================
+% 3. LEGENDAS DE FIGURAS E TABELAS
+% =========================================================
+
+\DeclareCaptionFormat{abnttexto}{%
+    #1%
+    {\color{azul}#2}%
+    {\color{azul}#3}%
+}
+
+\DeclareCaptionLabelFormat{abntcolorido}{%
+    {\color{azul}\bfseries #1}%
+    \hspace{0.3em}%
+    {\color{azulclaro}\bfseries #2}%
+}
+
+\captionsetup{
+    font=small,
+    labelfont=normalfont,
+    labelsep=endash,
+    justification=centering,
+    singlelinecheck=false,
+    format=abnttexto,
+    labelformat=abntcolorido
+}
+
+\captionsetup[figure]{name=Figura}
+\captionsetup[table]{name=Tabela}
+
+
+% =========================================================
+% 4. FONTE DE FIGURAS E TABELAS
+% =========================================================
+
+\newcommand{\fonte}[1]{%
+    \par\vspace{0.4cm}%
+    \begin{minipage}{\textwidth}
+        \footnotesize
+        \raggedright
+        {\color{azul}
+            \textbf{Fonte:} \normalfont #1\par
+        }
+    \end{minipage}%
+}
+
+
+% =========================================================
+% 5. NUMERACAO DAS SECOES
+% =========================================================
+
+\setcounter{secnumdepth}{3}
+
+
+
+% =========================================================
+% 6. VALIDACAO DE RESUMO E ABSTRACT
+% Limite minimo: 150 palavras
+% Limite maximo: 500 palavras
+% =========================================================
+
+\ExplSyntaxOn
+
+% Variaveis para contagem
+\tl_new:N \l_coletanea_texto_tl
+\seq_new:N \l_coletanea_palavras_seq
+\int_new:N \l_coletanea_contagem_int
+
+% Estado da validacao
+\bool_new:N \g_coletanea_resumo_valido_bool
+
+
+% ---------------------------------------------------------
+% FUNCAO DE VALIDACAO E CONTAGEM DE PALAVRAS
+% ---------------------------------------------------------
+
+\cs_new_protected:Npn \coletanea_validar_resumo:nn #1#2
+{
+    \group_begin:
+
+    % Converte o texto recebido em uma cadeia de caracteres
+    \tl_set:Nx \l_coletanea_texto_tl
+    {
+        \tl_to_str:n {#2}
+    }
+
+    % Remove comandos LaTeX
+    \regex_replace_all:nnN
+        { \\[A-Za-z@]+\*? }
+        {}
+        \l_coletanea_texto_tl
+
+    % Remove chaves
+    \regex_replace_all:nnN
+        { [\{\}] }
+        {}
+        \l_coletanea_texto_tl
+
+    % Conta palavras, incluindo letras acentuadas
+    \exp_args:NnV \regex_count:nnN
+        { [A-Za-zÀ-ÖØ-öø-ÿ0-9]+ }
+        \l_coletanea_texto_tl
+        \l_coletanea_contagem_int
+    
+    % Exibe a contagem para conferencia
+    \typeout{
+        CONTAGEM DO #1: \int_use:N \l_coletanea_contagem_int palavras
+    }
+    
+    % Titulo do resumo
+    \par
+    \vspace{0.05cm}
+    \noindent
+    \textbf{#1:}\par
+    \vspace{0.08cm}
+
+    % Verifica o limite minimo
+    \int_compare:nNnTF
+        {\l_coletanea_contagem_int} < {150}
+    {
+        \bool_gset_false:N \g_coletanea_resumo_valido_bool
+
+        \noindent
+        \textcolor{red}{
+            \textbf{
+                \str_if_eq:nnTF {#1} {Abstract}
+                {
+                    This~text~must~contain~at~least~150~words.
+                }
+                {
+                    Esse~texto~deve~ter~no~mínimo~150~palavras.
+                }
+            }
+        }
+        \par
+    }
+    {
+        % Verifica o limite maximo
+        \int_compare:nNnTF
+            {\l_coletanea_contagem_int} > {500}
+        {
+            \bool_gset_false:N \g_coletanea_resumo_valido_bool
+
+            \noindent
+            \textcolor{red}{
+                \textbf{
+                    \str_if_eq:nnTF {#1} {Abstract}
+                    {
+                        This~text~exceeds~the~maximum~of~500~words.
+                    }
+                    {
+                        Esse~texto~ultrapassou~o~máximo~de~500~palavras.
+                    }
+                }
+            }
+            \par
+        }
+        {
+            % Texto aprovado
+            \bool_gset_true:N \g_coletanea_resumo_valido_bool
+
+            \setlength{\parindent}{1.2cm}
+            \setlength{\parskip}{0.25em}
+            \setstretch{1.08}
+            \justifying
+
+            #2
+
+            \par
+        }
+    }
+
+    \group_end:
+}
+
+
+% =========================================================
+% 6.1 AMBIENTE DE RESUMO
+% =========================================================
+
+\NewDocumentEnvironment{resumo}{+b}
+{
+    \coletanea_validar_resumo:nn {Resumo}{#1}
+}
+{}
+
+
+% =========================================================
+% 6.2 AMBIENTE DE ABSTRACT
+% =========================================================
+
+\NewDocumentEnvironment{abstractingles}{+b}
+{
+    \coletanea_validar_resumo:nn {Abstract}{#1}
+}
+{}
+
+
+% =========================================================
+% 6.3 PALAVRAS-CHAVE
+% =========================================================
+
+\NewDocumentCommand{\palavraschave}{m}
+{
+    \bool_if:NT \g_coletanea_resumo_valido_bool
+    {
+        \par
+        \vspace{2\baselineskip}
+        \noindent
+        \textbf{Palavras-chave:} #1
+        \par
+    }
+}
+
+\NewDocumentCommand{\keywords}{m}
+{
+    \bool_if:NT \g_coletanea_resumo_valido_bool
+    {
+        \par
+        \vspace{2\baselineskip}
+        \noindent
+        \textbf{Keywords:} #1
+        \par
+    }
+}
+
+\ExplSyntaxOff
+
+
+
+% % =========================================================
+% % 7. ABSTRACT — RESUMO EM LINGUA ESTRANGEIRA
+% % =========================================================
+
+% \newenvironment{abstractingles}{%
+%     \par
+%     \vspace{0.05cm}
+%     \noindent
+%     \textbf{Abstract:}\par
+%     \vspace{0.08cm}
+%     \begingroup
+%     \setlength{\parindent}{1.2cm}
+%     \setlength{\parskip}{0.25em}
+%     \setstretch{1.08}
+%     \justifying
+% }{%
+%     \par
+%     \endgroup
+% }
+
+% =========================================================
+% 8. METADADOS PERSONALIZADOS — CLASSE ARTICLE
+% =========================================================
+
+% Armazenamento dos dados
+
+\providecommand{\imprimirtitulo}{}
+\providecommand{\imprimirsubtitulo}{}
+
+\providecommand{\imprimirautor}{}
+\providecommand{\imprimirorientador}{}
+
+\providecommand{\imprimirmembroum}{}
+\providecommand{\imprimirmembrodois}{}
+\providecommand{\imprimirmembrotres}{}
+\providecommand{\imprimirmembroquatro}{}
+
+\providecommand{\imprimirinstituicao}{}
+\providecommand{\imprimirorcid}{}
+
+
+% Comandos para cadastrar os dados
+
+\providecommand{\titulo}[1]{%
+    \gdef\imprimirtitulo{#1}%
+}
+
+\providecommand{\subtitulo}[1]{%
+    \gdef\imprimirsubtitulo{#1}%
+}
+
+\providecommand{\autor}[1]{%
+    \gdef\imprimirautor{#1}%
+}
+
+\providecommand{\orientador}[1]{%
+    \gdef\imprimirorientador{#1}%
+}
+
+\providecommand{\membroum}[1]{%
+    \gdef\imprimirmembroum{#1}%
+}
+
+\providecommand{\membrodois}[1]{%
+    \gdef\imprimirmembrodois{#1}%
+}
+
+\providecommand{\membrotres}[1]{%
+    \gdef\imprimirmembrotres{#1}%
+}
+
+\providecommand{\membroquatro}[1]{%
+    \gdef\imprimirmembroquatro{#1}%
+}
+
+\providecommand{\instituicao}[1]{%
+    \gdef\imprimirinstituicao{#1}%
+}
+
+\providecommand{\orcid}[1]{%
+    \gdef\imprimirorcid{#1}%
+}
+
+
+% Numero do capitulo
+
+\providecommand{\numeroartigo}{1}
+
+\providecommand{\imprimirtituloingles}{}
+
+\providecommand{\tituloingles}[1]{%
+    \gdef\imprimirtituloingles{#1}%
+}
+
+% =========================================================
+% 9. ELEMENTOS VISUAIS
+% =========================================================
+
+% Linha horizontal azul
+
+\newcommand{\linhaazul}{%
+    \noindent
+    \textcolor{azulclaro}{\rule{1.1cm}{3pt}}%
+    \par
+    \vspace{0.20cm}
+}
+
+
+% =========================================================
+% 10. IDENTIFICACAO DO CAPITULO E DOS AUTORES
+% =========================================================
+
+\newcommand{\imprimiridentificacao}{%
+
+    \thispagestyle{empty}
+    \color{azul}
+
+    % -----------------------------------------------------
+    % IMAGEM DECORATIVA SUPERIOR
+    % -----------------------------------------------------
+
+    \AddToShipoutPictureBG*{%
+        \AtPageUpperLeft{%
+            \put(\LenToUnit{\paperwidth},0){%
+                \makebox(0,0)[tr]{%
+                    \includegraphics[
+                        width=5cm
+                    ]{configuracoes/superior.png}%
+                }%
+            }%
+        }%
+    }%
+
+    % -----------------------------------------------------
+    % IDENTIFICACAO DO CAPITULO
+    % -----------------------------------------------------
+
+    \linhaazul
+
+    {\fontsize{15}{22}\selectfont
+    \bfseries
+    \noindent
+    \textcolor{azul}{Capítulo}
+    \textcolor{azulclaro}{\numeroartigo}\par}
+
+    \vspace{0.20cm}
+
+    % -----------------------------------------------------
+    % TITULO DO ARTIGO
+    % -----------------------------------------------------
+
+    {\fontsize{22}{26}\selectfont
+    \bfseries
+    \noindent
+    \justifying
+    \imprimirtitulo\par}
+
+    \vspace{0.08cm}
+
+    % -----------------------------------------------------
+    % SUBTITULO
+    % -----------------------------------------------------
+
+    {\fontsize{16}{20}\selectfont
+    \normalfont
+    \noindent
+    \justifying
+    \imprimirsubtitulo\par}
+
+    \vspace{0.25cm}
+
+    % -----------------------------------------------------
+    % AUTORES EM DUAS COLUNAS
+    % -----------------------------------------------------
+
+    \begingroup
+
+    \fontsize{9}{11.5}\selectfont
+
+    \setlength{\tabcolsep}{8pt}
+    \renewcommand{\arraystretch}{1.5}
+
+    \noindent
+    \hspace*{-0.50cm}%
+    \begin{tabularx}{\dimexpr\textwidth+0.35cm\relax}{@{}X X@{}}
+
+        \begin{minipage}[t]{\linewidth}
+            \justifying
+            \textbf{Autor 1*:}\par
+            \imprimirautor
+        \end{minipage}
+        &
+        \begin{minipage}[t]{\linewidth}
+            \justifying
+            \textbf{Membro examinador 4*:}\par
+            \imprimirmembrodois
+        \end{minipage}
+        \\[0.12cm]
+
+        \begin{minipage}[t]{\linewidth}
+            \justifying
+            \textbf{Orientador 2*:}\par
+            \imprimirorientador
+        \end{minipage}
+        &
+        \begin{minipage}[t]{\linewidth}
+            \justifying
+            \textbf{Autor 5*:}\par
+            \imprimirmembrotres
+        \end{minipage}
+        \\[0.12cm]
+
+        \begin{minipage}[t]{\linewidth}
+            \justifying
+            \textbf{Membro examinador 3*:}\par
+            \imprimirmembroum
+        \end{minipage}
+        &
+        \begin{minipage}[t]{\linewidth}
+            \justifying
+            \textbf{Autor 6*:}\par
+            \imprimirmembroquatro
+        \end{minipage}
+
+    \end{tabularx}
+
+    \endgroup
+
+    \vspace{0.18cm}
+
+    % -----------------------------------------------------
+    % INSTITUICAO
+    % -----------------------------------------------------
+
+    {\fontsize{10}{11}\selectfont
+    \noindent
+    \begin{minipage}[t]{\textwidth}
+        \setlength{\parindent}{0pt}
+        \raggedright
+        \imprimirinstituicao
+    \end{minipage}
+    \par
+    }
+
+    \vspace{0.08cm}
+
+    % -----------------------------------------------------
+    % ORCID
+    % -----------------------------------------------------
+
+    {\fontsize{10}{11}\selectfont
+        \noindent
+        \textbf{ORCID:}\hspace{0.15em}%
+        {\mdseries\href{\imprimirorcid}{\imprimirorcid}}%
+        \par
+    }
+
+    \vspace{0.18cm}
+
+    % -----------------------------------------------------
+    % SEPARADOR ANTES DO RESUMO
+    % -----------------------------------------------------
+
+    \linhaazul
+
+}
+
+% =========================================================
+% 11. FORMATACAO E NORMALIZACAO DOS TITULOS E SECOES
+% =========================================================
+
+% ---------------------------------------------------------
+% RECUO DOS PARÁGRAFOS
+% ---------------------------------------------------------
+
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+
+% ---------------------------------------------------------
+% NUMERAÇÃO DOS NÍVEIS
+% ---------------------------------------------------------
+
+\setcounter{secnumdepth}{5}
+
+% ---------------------------------------------------------
+% NÍVEL 1 — SECTION
+% CAIXA ALTA + NEGRITO
+% TAMANHO: NORMAL
+% ---------------------------------------------------------
+
+\titleformat{\section}
+    {\normalfont\normalsize\bfseries\color{azul}}
+    {\textcolor{azulclaro}{\thesection}}
+    {0.5em}
+    {\MakeUppercase}
+
+\titlespacing{\section}
+    {0pt}
+    {1cm}
+    {0.5cm}
+
+% ---------------------------------------------------------
+% NÍVEL 2 — SUBSECTION
+% INICIAIS MAIÚSCULAS + NEGRITO
+% TAMANHO: NORMAL
+% ---------------------------------------------------------
+
+\titleformat{\subsection}
+    {\normalfont\normalsize\bfseries\color{azul}}
+    {\textcolor{azulclaro}{\thesubsection}}
+    {0.5em}
+    {\MakeUppercase}
+
+\titlespacing{\subsection}
+    {0pt}
+    {0.5cm}
+    {0.3cm}
+
+% ---------------------------------------------------------
+% NÍVEL 3 — SUBSUBSECTION
+% SEM NEGRITO
+% TAMANHO: NORMAL
+% ---------------------------------------------------------
+
+\titleformat{\subsubsection}
+    {\normalfont\normalsize\color{azul!85}}
+    {\textcolor{azulclaro}{\thesubsubsection}}
+    {0.5em}
+    {}
+
+\titlespacing{\subsubsection}
+    {0pt}
+    {0.5cm}
+    {0.3cm}
+
+% ---------------------------------------------------------
+% NÍVEL 4 — PARAGRAPH
+% SEM NEGRITO
+% TAMANHO: NORMAL
+% ---------------------------------------------------------
+
+\titleformat{\paragraph}
+    {\normalfont\normalsize\color{azul!85}}
+    {\textcolor{azulclaro}{\theparagraph}}
+    {0.5em}
+    {}
+
+\titlespacing{\paragraph}
+    {0pt}
+    {0.4cm}
+    {0.2cm}
+
+% ---------------------------------------------------------
+% NÍVEL 5 — SUBPARAGRAPH
+% ITÁLICO
+% TAMANHO: NORMAL
+% ---------------------------------------------------------
+
+\titleformat{\subparagraph}
+    {\normalfont\normalsize\itshape\color{azul!85}}
+    {\textcolor{azulclaro}{\thesubparagraph}}
+    {0.5em}
+    {}
+
+\titlespacing{\subparagraph}
+    {0pt}
+    {0.3cm}
+    {0.2cm}
+
+% ---------------------------------------------------------
+% CADA SEÇÃO PRINCIPAL EM UMA NOVA PÁGINA (OPCIONAL)
+% ---------------------------------------------------------
+
+% \pretocmd{\section}{\clearpage}{}{}
+

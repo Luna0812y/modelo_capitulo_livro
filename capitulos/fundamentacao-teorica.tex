@@ -1,0 +1,45 @@
+\section{Fundamentação Teórica}
+
+O processamento de um jogo envolve tarefas como interpretar regras, atualizar personagens e coordenar a comunicação com os demais componentes. Em computadores e consoles, essas responsabilidades são distribuídas entre unidades e subsistemas diferentes. Por isso, a imagem da CPU é uma ilustração conceitual, não um diagrama da arquitetura de um equipamento específico, conforme \citeonline{Costa2025}.
+
+O controle, por sua vez, transforma ações físicas — como pressionar um botão ou mover um analógico — em sinais que o jogo pode interpretar. A Tabela \ref{tab:jogo_digital} resume esses papéis no ciclo básico de interação, conforme \citeonline{Instituto2025}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Componentes do ciclo de interação em um jogo digital}
+    \label{tab:jogo_digital}
+
+    \renewcommand{\arraystretch}{1.4}
+    \setlength{\tabcolsep}{5pt}
+    \arrayrulecolor{black}
+
+    {\footnotesize
+    \begin{tabular}{
+        |
+        >{\centering\arraybackslash\color{azul}}m{2.5cm}
+        |
+        >{\centering\arraybackslash\color{azul}}m{6.5cm}
+        |
+    }
+        \hline
+        \rowcolor{azul}
+        \centering\arraybackslash\color{white}\textbf{Componente} &
+        \centering\arraybackslash\color{white}\textbf{Papel ilustrativo} \\
+        \hline
+
+        Controle &
+        Registra os comandos enviados pelo jogador. \\
+        \hline
+
+        CPU &
+        Processa partes da lógica e coordena tarefas do jogo. \\
+        \hline
+
+        Software de jogo &
+        Interpreta os comandos e atualiza o estado da partida. \\
+        \hline
+    \end{tabular}
+    }
+
+    \fonte{Síntese demonstrativa elaborada pela autora (2026).}
+\end{table}
